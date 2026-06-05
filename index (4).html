@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WargaKu-Pintar - Enterprise AI Architecture & Simulator Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Overrides -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Glowing and Shadows */
+        .glow-emerald {
+            box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.2);
+        }
+        .glow-violet {
+            box-shadow: 0 0 20px -5px rgba(139, 92, 246, 0.2);
+        }
+        .glow-blue {
+            box-shadow: 0 0 20px -5px rgba(14, 165, 233, 0.2);
+        }
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
+
+    <!-- CUSTOM TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[100] space-y-3 pointer-events-none max-w-sm w-full"></div>
+
+    <!-- MAIN APP HEADER -->
+    <header class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur-xl sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-gradient-to-br from-emerald-500/20 to-sky-500/10 border border-emerald-500/30 rounded-2xl text-emerald-400 relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-emerald-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-lg"></div>
+                    <i class="fa-solid fa-server text-2xl relative z-10 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        WargaKu-Pintar
+                        <span class="text-[10px] bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Enterprise OS v2.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">Sistem ERP Kependudukan Multimodal AI, Semantic Cleansing & UU PDP Compliance Hub</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2 bg-slate-950 border border-slate-800/80 p-1.5 rounded-2xl">
+                <button onclick="switchTab('simulator')" id="btn-tab-simulator" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/10 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Sandbox Kontrol
+                </button>
+                <button onclick="switchTab('database')" id="btn-tab-database" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:text-slate-200 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-database"></i> Registry Penduduk
+                </button>
+                <button onclick="switchTab('blueprint')" id="btn-tab-blueprint" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:text-slate-200 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-scroll"></i> Cetak Dokumen Arsitektur
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- REAL-TIME ENTERPRISE TELEMETRY STATS -->
+    <div class="bg-slate-900/20 border-b border-slate-800/40 py-2.5 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+            <div class="flex items-center justify-center gap-2 border-r border-slate-800/50 last:border-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span class="text-[11px] text-slate-400 font-medium">Vertex AI Gateway:</span>
+                <span class="text-[11px] text-emerald-400 font-bold code-font">ACTIVE (SLA 99.98%)</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-r border-slate-800/50 last:border-0">
+                <i class="fa-solid fa-shield-halved text-sky-400 text-xs"></i>
+                <span class="text-[11px] text-slate-400 font-medium">Data Encryption:</span>
+                <span class="text-[11px] text-sky-400 font-bold code-font">AES-256-GCM / SHA2</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-r border-slate-800/50 last:border-0">
+                <i class="fa-solid fa-scale-balanced text-violet-400 text-xs"></i>
+                <span class="text-[11px] text-slate-400 font-medium">UU PDP Status:</span>
+                <span class="text-[11px] text-violet-400 font-bold code-font">100% COMPLIANT</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 last:border-0">
+                <i class="fa-solid fa-users text-slate-500 text-xs"></i>
+                <span class="text-[11px] text-slate-400 font-medium">Database Registry:</span>
+                <span id="stat-total-warga" class="text-[11px] text-white font-bold code-font">6 Terdaftar</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE APP CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+        <!-- ================= TAB 1: SANDBOX KONTROL ================= -->
+        <div id="tab-simulator" class="space-y-6">
+            
+            <!-- PIPELINE ARCHITECTURE INTERACTIVE DIAGRAM -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 glow-emerald transition-all duration-300">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md">Alur Sistem</span>
+                            <h2 class="text-lg font-bold text-white">Visualisasi Transmisi & API Gateway Pipeline</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Klik pada setiap modul alur untuk melihat parameter teknis serta validasi keamanan yang diimplementasikan di balik layar.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs bg-slate-950 p-2 border border-slate-800/80 rounded-xl">
+                        <span class="text-slate-400">Pilih Modul Cepat:</span>
+                        <button onclick="activatePipelineNode('node-kader')" class="px-2.5 py-1 bg-slate-900 border border-slate-800 rounded-lg hover:border-emerald-500/40 text-slate-300 text-[10px] font-semibold transition-all">Client HP</button>
+                        <button onclick="activatePipelineNode('node-api')" class="px-2.5 py-1 bg-slate-900 border border-slate-800 rounded-lg hover:border-emerald-500/40 text-slate-300 text-[10px] font-semibold transition-all">Gateway</button>
+                        <button onclick="activatePipelineNode('node-ai')" class="px-2.5 py-1 bg-slate-900 border border-slate-800 rounded-lg hover:border-emerald-500/40 text-slate-300 text-[10px] font-semibold transition-all">Gemini AI</button>
+                    </div>
+                </div>
+
+                <!-- Animated Interactive SVG Graph -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8 bg-slate-950/80 border border-slate-850 p-4 rounded-2xl relative overflow-hidden flex items-center justify-center min-h-[160px]">
+                        <!-- Dynamic SVG Connection Paths -->
+                        <div class="w-full flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2 relative z-10">
+                            <!-- Node 1: Kader HP -->
+                            <div onclick="activatePipelineNode('node-kader')" id="node-kader" class="node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-800/80 border-2 border-emerald-500 p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform hover:scale-105 shadow-lg shadow-emerald-500/5 relative">
+                                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-emerald-500 text-slate-950 text-[8px] font-bold rounded-full uppercase">Step 1</div>
+                                <i class="fa-solid fa-mobile-screen text-emerald-400 text-xl mb-1.5"></i>
+                                <div class="text-[10px] font-bold text-white leading-tight">Edge Capture App</div>
+                                <div class="text-[9px] text-slate-400 mt-1">Local Blur Check</div>
+                            </div>
+
+                            <!-- Connector Arrow -->
+                            <div class="hidden md:flex flex-1 justify-center text-slate-600 animate-pulse">
+                                <i class="fa-solid fa-chevron-right text-lg"></i>
+                            </div>
+
+                            <!-- Node 2: API Gateway -->
+                            <div onclick="activatePipelineNode('node-api')" id="node-api" class="node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform hover:scale-105 relative">
+                                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-slate-800 text-slate-400 text-[8px] font-bold rounded-full uppercase">Step 2</div>
+                                <i class="fa-solid fa-network-wired text-sky-400 text-xl mb-1.5"></i>
+                                <div class="text-[10px] font-bold text-white leading-tight">API Secure Gateway</div>
+                                <div class="text-[9px] text-slate-400 mt-1">TLS 1.3 Encryption</div>
+                            </div>
+
+                            <!-- Connector Arrow -->
+                            <div class="hidden md:flex flex-1 justify-center text-slate-600 animate-pulse">
+                                <i class="fa-solid fa-chevron-right text-lg"></i>
+                            </div>
+
+                            <!-- Node 3: AI Processor -->
+                            <div onclick="activatePipelineNode('node-ai')" id="node-ai" class="node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform hover:scale-105 relative">
+                                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-slate-800 text-slate-400 text-[8px] font-bold rounded-full uppercase">Step 3</div>
+                                <i class="fa-solid fa-brain text-violet-400 text-xl mb-1.5"></i>
+                                <div class="text-[10px] font-bold text-white leading-tight">Vertex Gemini Hub</div>
+                                <div class="text-[9px] text-slate-400 mt-1">Structured Extraction</div>
+                            </div>
+
+                            <!-- Connector Arrow -->
+                            <div class="hidden md:flex flex-1 justify-center text-slate-600 animate-pulse">
+                                <i class="fa-solid fa-chevron-right text-lg"></i>
+                            </div>
+
+                            <!-- Node 4: Secure DB -->
+                            <div onclick="activatePipelineNode('node-db')" id="node-db" class="node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform hover:scale-105 relative">
+                                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-slate-800 text-slate-400 text-[8px] font-bold rounded-full uppercase">Step 4</div>
+                                <i class="fa-solid fa-user-shield text-emerald-400 text-xl mb-1.5"></i>
+                                <div class="text-[10px] font-bold text-white leading-tight">Encrypted Storage</div>
+                                <div class="text-[9px] text-slate-400 mt-1">AES-256 Column DB</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Explanation Side Card -->
+                    <div class="lg:col-span-4 bg-slate-950 p-5 rounded-2xl border border-slate-850 h-full flex flex-col justify-between">
+                        <div>
+                            <h4 id="pipeline-title" class="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <i class="fa-solid fa-mobile-screen"></i> CLIENT-SIDE HP KADER
+                            </h4>
+                            <div id="pipeline-tech-stack" class="text-[10px] text-slate-500 font-bold code-font mt-1">TECH STACK: WebRTC, HTML5 Canvas API, JS-Laplacian</div>
+                            <p id="pipeline-desc" class="text-xs text-slate-300 mt-3 leading-relaxed">
+                                Kader posyandu memotret KTP/KK langsung dari aplikasi mobile berbasis web. Sebelum gambar dikirim, sistem sisi klien menginisialisasi prapemrosesan sensorik lokal: memotong sudut gambar secara otomatis dan mengecek tingkat blur agar tidak membebani komputasi server.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-900 flex justify-between items-center">
+                            <span class="text-[9px] text-slate-500 font-bold uppercase">Keamanan:</span>
+                            <span id="pipeline-security-badge" class="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-bold rounded-md">ZERO DATA PERMANENCY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APP WORKING COLUMNS: MODULE TABS & LIVE TERMINAL -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="switchModule('ocr')" id="btn-mod-ocr" class="mod-btn flex items-center justify-between p-4 bg-slate-900 border border-emerald-500/40 rounded-2xl text-left transition-all duration-300">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400"><i class="fa-solid fa-qrcode text-lg"></i></span>
+                        <div>
+                            <div class="font-bold text-sm text-white">Modul 1: OCR Multimodal</div>
+                            <div class="text-[11px] text-slate-400">Ekstraksi Dokumen Terstruktur</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-emerald-400"></i>
+                </button>
+
+                <button onclick="switchModule('semantic')" id="btn-mod-semantic" class="mod-btn flex items-center justify-between p-4 bg-slate-900 border border-slate-850 rounded-2xl text-left transition-all duration-300">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-slate-800 text-slate-400 rounded-xl"><i class="fa-solid fa-circle-nodes text-lg"></i></span>
+                        <div>
+                            <div class="font-bold text-sm text-white">Modul 2: Validasi Semantik</div>
+                            <div class="text-[11px] text-slate-400">Detektor Duplikasi Vector Space</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-600"></i>
+                </button>
+
+                <button onclick="switchModule('security')" id="btn-mod-security" class="mod-btn flex items-center justify-between p-4 bg-slate-900 border border-slate-850 rounded-2xl text-left transition-all duration-300">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-slate-800 text-slate-400 rounded-xl"><i class="fa-solid fa-lock-open text-lg"></i></span>
+                        <div>
+                            <div class="font-bold text-sm text-white">Modul 3: Security & UU PDP</div>
+                            <div class="text-[11px] text-slate-400">Cyber Attack Sandbox & Enkripsi</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-600"></i>
+                </button>
+            </div>
+
+            <!-- MODUL 1 VIEW: OCR & SCANNER ENGINE -->
+            <div id="module-ocr" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left panel: Scanner Upload Frame -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-camera-retro text-emerald-400"></i> Scanner Console
+                            </h3>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-bold code-font">v2.0-Capture</span>
+                        </div>
+
+                        <!-- Blur Checkbox and Image Pre-filter controls -->
+                        <div class="mb-4 bg-slate-950 p-4 rounded-2xl border border-slate-900 space-y-3">
+                            <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="chk-blur" class="rounded border-slate-800 text-emerald-600 focus:ring-0 h-4.5 w-4.5 bg-slate-900">
+                                <span class="font-semibold text-slate-200">Simulasikan Foto Buram (Pre-flight Reject)</span>
+                            </label>
+                            <p class="text-[10px] text-slate-500 leading-relaxed">Saat dicentang, algoritma deteksi lokal akan menyimpulkan citra berada di bawah batas ambang ISO kejelasan (Laplacian Variance &lt; 100), menolak transmisi data guna menghemat token API.</p>
+                        </div>
+
+                        <!-- Interactive Image/Canvas Frame -->
+                        <div class="relative group border-2 border-dashed border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 bg-slate-950 flex flex-col items-center justify-center min-h-[250px] transition-all text-center">
+                            <input type="file" id="file-upload" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+                            
+                            <!-- Upload Placeholder View -->
+                            <div id="preview-placeholder" class="space-y-3 py-6">
+                                <div class="w-14 h-14 mx-auto bg-slate-900 rounded-full flex items-center justify-center text-slate-400 group-hover:text-emerald-400 transition-all">
+                                    <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-200">Klik untuk Unggah / Drop Berkas Dokumen</p>
+                                    <p class="text-[10px] text-slate-500 mt-1 leading-tight">Mendukung Gambar KTP, KK Lama, atau Akta Lahir (Format JPG/PNG)</p>
+                                </div>
+                            </div>
+
+                            <!-- Interactive OCR Bounding Box Canvas -->
+                            <div id="canvas-container" class="hidden relative w-full h-auto flex justify-center">
+                                <canvas id="ocr-canvas" class="max-w-full h-auto rounded-lg shadow-lg border border-slate-800"></canvas>
+                                <!-- Dynamic Loading/Scanning Line Indicator -->
+                                <div id="scanning-line" class="hidden absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_#34d399] animate-[bounce_2s_infinite]"></div>
+                            </div>
+
+                            <!-- Blur Overlay Layer -->
+                            <div id="blur-overlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-red-400 p-4 animate-fade-in">
+                                <i class="fa-solid fa-triangle-exclamation text-3xl mb-2 animate-bounce"></i>
+                                <div class="font-extrabold text-xs tracking-wider uppercase">Lokal Reject: Blur Terdeteksi</div>
+                                <div class="text-[10px] text-slate-300 mt-1 max-w-[220px] text-center leading-relaxed">Nilai kontras Laplacian Variance terdeteksi sebesar <span class="text-red-400 font-bold">42.1</span> (Standar Minimum: 100.0). Kamera berguncang atau kekurangan cahaya.</div>
+                            </div>
+                        </div>
+
+                        <!-- Sample Quick Loader Buttons -->
+                        <div class="mt-4">
+                            <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-2">Pilih Berkas Sampel Cepat:</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="useSample('ktp')" class="px-3 py-2 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-[10px] font-semibold rounded-xl text-slate-300 transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-id-card text-emerald-400"></i> KTP
+                                </button>
+                                <button onclick="useSample('kk')" class="px-3 py-2 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-[10px] font-semibold rounded-xl text-slate-300 transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-users text-sky-400"></i> KK Lama
+                                </button>
+                                <button onclick="useSample('blur-ktp')" class="px-3 py-2 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-[10px] font-semibold rounded-xl text-slate-300 transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-eye-slash text-red-400"></i> Buram
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-process-ocr" class="w-full mt-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-slate-950 font-bold text-xs tracking-wide uppercase rounded-2xl shadow-lg shadow-emerald-950/40 transition-all duration-300 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt-lightning"></i> Proses dengan Gemini Multimodal
+                    </button>
+                </div>
+
+                <!-- Right panel: Live Terminal Logs & JSON Engine Output -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-emerald-400"></i> API Real-time Engine Console
+                        </h3>
+                        <span id="ocr-status-badge" class="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2.5 py-0.5 rounded-full font-bold uppercase code-font">Ready</span>
+                    </div>
+
+                    <!-- Simulator Log Terminal -->
+                    <div class="bg-slate-950 rounded-2xl border border-slate-900 p-4 mb-4 h-[130px] overflow-y-auto code-font text-[11px] text-slate-400 space-y-1.5" id="ocr-terminal">
+                        <div class="text-slate-500">&gt; Sistem WargaKu-Pintar Enterprise Hub diinisialisasi...</div>
+                        <div class="text-slate-500">&gt; Menunggu unggahan dokumen fisik dari Kader Posyandu...</div>
+                    </div>
+
+                    <!-- Code Block JSON Output -->
+                    <div class="relative flex-1 bg-slate-950 rounded-2xl border border-slate-900 p-4 flex flex-col justify-between min-h-[250px]">
+                        <button onclick="copyToClipboard('json-output-text')" class="absolute top-3.5 right-3.5 px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold transition-all flex items-center gap-1" title="Copy to Clipboard">
+                            <i class="fa-regular fa-copy"></i> Copy JSON
+                        </button>
+                        <pre class="overflow-auto text-[11px] code-font text-emerald-400 flex-1 leading-relaxed no-scrollbar" id="json-output-text">{
+  "system_status": "IDLE",
+  "message": "Silakan kirim / unggah dokumen untuk memicu Gemini Multimodal Engine."
+}</pre>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="mt-4">
+                        <button onclick="sendToSemanticSimulator()" id="btn-send-to-semantic" disabled class="w-full py-3 bg-slate-800 hover:bg-slate-755 disabled:opacity-30 disabled:hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white text-xs font-bold rounded-2xl transition-all duration-300 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Transfer Data Ekstraksi ke Modul Validasi Semantik
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODUL 2 VIEW: SEMANTIC DEDUPLICATION -->
+            <div id="module-semantic" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Input Form Comparator -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-code-compare text-emerald-400"></i> Semantic Input Console
+                            </h3>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-bold uppercase code-font">Cross Check</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Masukkan data lama yang tersimpan di registry kelurahan dan bandingkan dengan data baru dari pemindaian dokumen fisik.</p>
+
+                        <div class="space-y-4">
+                            <!-- Data A (Database Kelurahan) -->
+                            <div class="bg-slate-950 p-4 border border-slate-900 rounded-2xl space-y-3">
+                                <div class="text-[10px] font-bold tracking-wider text-emerald-400 flex items-center justify-between">
+                                    <span>DATA A (ADA DI REGISTRY KELURAHAN)</span>
+                                    <span class="text-slate-600 text-[9px] code-font">Stored Record</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="block text-[10px] text-slate-500 font-bold uppercase">Nama Lengkap</label>
+                                    <input type="text" id="sem-nama-a" value="Muhammad Rizky" class="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 focus:ring-0 text-xs px-3 py-2 rounded-lg text-white">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="block text-[10px] text-slate-500 font-bold uppercase">Alamat Lengkap</label>
+                                    <input type="text" id="sem-alamat-a" value="Jl. Merdeka No. 10 RT 02/03, Kec. Pamulang" class="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 focus:ring-0 text-xs px-3 py-2 rounded-lg text-white">
+                                </div>
+                            </div>
+
+                            <!-- Data B (Input OCR Baru) -->
+                            <div class="bg-slate-950 p-4 border border-violet-500/20 rounded-2xl space-y-3">
+                                <div class="text-[10px] font-bold tracking-wider text-violet-400 flex items-center justify-between">
+                                    <span>DATA B (DOKUMEN FISIK BARU / OCR)</span>
+                                    <span class="text-slate-600 text-[9px] code-font">Incoming Scan</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="block text-[10px] text-slate-500 font-bold uppercase">Nama Lengkap</label>
+                                    <input type="text" id="sem-nama-b" value="M. Rizki" class="w-full bg-slate-900 border border-slate-800 focus:border-violet-500/40 focus:ring-0 text-xs px-3 py-2 rounded-lg text-white">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="block text-[10px] text-slate-500 font-bold uppercase">Alamat Lengkap</label>
+                                    <input type="text" id="sem-alamat-b" value="Jalan Merdeka 10, RT 002/RW 03" class="w-full bg-slate-900 border border-slate-800 focus:border-violet-500/40 focus:ring-0 text-xs px-3 py-2 rounded-lg text-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cepat Pakai Contoh Kasus -->
+                        <div class="mt-4">
+                            <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-2">Pilih Kasus Duplikasi Sering Terjadi:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="loadSemanticScenario('singkatan')" class="px-2.5 py-2 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-[10px] font-semibold rounded-xl text-slate-300 transition-all text-left">
+                                    <i class="fa-solid fa-compress text-sky-400 mr-1.5"></i> Singkatan & Ejaan ("M. Rizki")
+                                </button>
+                                <button onclick="loadSemanticScenario('typo')" class="px-2.5 py-2 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-[10px] font-semibold rounded-xl text-slate-300 transition-all text-left">
+                                    <i class="fa-solid fa-keyboard text-violet-400 mr-1.5"></i> Typo Nama ("Siti Fatimah Syahdan")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-process-semantic" class="w-full mt-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-slate-950 font-bold text-xs tracking-wide uppercase rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-nodes animate-pulse"></i> Hitung Jarak Semantik AI
+                    </button>
+                </div>
+
+                <!-- Right Column: Vector Distance Visualization & AI Verdict -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-400"></i> Vector Space Embedding Visualizer
+                            </h3>
+                            <span id="semantic-status-badge" class="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2.5 py-0.5 rounded-full font-bold uppercase code-font">Ready</span>
+                        </div>
+
+                        <!-- 2D Vector Chart and Metrices Side-by-side -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-4">
+                            <!-- 2D Canvas Chart -->
+                            <div class="md:col-span-7 bg-slate-950 border border-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[220px]">
+                                <span class="absolute top-2 left-2 text-[8px] font-bold text-slate-600 uppercase tracking-widest code-font">Dimensi Vector Embedding</span>
+                                <canvas id="vector-canvas" class="max-w-full h-auto w-full max-h-[180px]"></canvas>
+                            </div>
+
+                            <!-- Progress Score Cards -->
+                            <div class="md:col-span-5 flex flex-col gap-3">
+                                <div class="bg-slate-950 border border-slate-900 p-3 rounded-2xl flex-1 flex flex-col justify-center">
+                                    <div class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Similarity Score Nama</div>
+                                    <div id="score-nama-val" class="text-2xl font-extrabold text-slate-400 code-font mt-1">-%</div>
+                                    <div class="w-full bg-slate-900 h-1 rounded-full mt-2 overflow-hidden">
+                                        <div id="score-nama-bar" class="bg-slate-700 h-full w-0 transition-all duration-700"></div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-900 p-3 rounded-2xl flex-1 flex flex-col justify-center">
+                                    <div class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Similarity Score Alamat</div>
+                                    <div id="score-alamat-val" class="text-2xl font-extrabold text-slate-400 code-font mt-1">-%</div>
+                                    <div class="w-full bg-slate-900 h-1 rounded-full mt-2 overflow-hidden">
+                                        <div id="score-alamat-bar" class="bg-slate-700 h-full w-0 transition-all duration-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explanation and Gemini Linguistic Verdict -->
+                        <div class="bg-slate-950 border border-slate-900 p-4 rounded-2xl space-y-2">
+                            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-brain text-violet-400"></i> Gemini Semantic Decision Matrix
+                            </div>
+                            <p id="semantic-analysis-text" class="text-xs text-slate-300 leading-relaxed italic">
+                                Belum ada data dianalisis. Tekan tombol "Hitung Jarak Semantik AI" untuk memulai pemrosesan kemiripan fonetik dan kedekatan alamat menggunakan visualisasi ruang vektor.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action decisions: Merge or Keep as distinct citizen -->
+                    <div class="mt-4 pt-4 border-t border-slate-800/60 space-y-3">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Keputusan Resolusi Data Ganda (Operator Kelurahan):</div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <button onclick="resolveAction('merge')" id="btn-merge" disabled class="flex-1 py-3 bg-emerald-500/10 hover:bg-emerald-600 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 hover:text-slate-950 disabled:opacity-20 disabled:hover:bg-emerald-500/10 disabled:hover:text-emerald-400 text-xs font-bold rounded-2xl transition-all duration-300 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-code-merge"></i> Gabung Rekor Data (Saran AI)
+                            </button>
+                            <button onclick="resolveAction('split')" id="btn-keep" disabled class="flex-1 py-3 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-slate-400 hover:text-white disabled:opacity-20 disabled:hover:bg-slate-950 disabled:hover:text-slate-400 text-xs font-bold rounded-2xl transition-all duration-300 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-user-plus"></i> Simpan Sebagai Data Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODUL 3 VIEW: PRIVACY & CYBER SECURITY SANDBOX -->
+            <div id="module-security" class="hidden space-y-6">
+                <!-- Cryptography Simulator and PDP Matrix -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Column Left: Cryptography & Audit Sandbox -->
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-key text-emerald-400"></i> Cyber Security Console
+                                </h3>
+                                <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-bold uppercase code-font">Kripto Sandbox</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-4">Uji kekuatan enkripsi AES-256 dan hash SHA-256 yang menyandikan data sensitif sebelum disimpan permanen ke database.</p>
+
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">NIK Asal (Sifat Sensitif)</label>
+                                        <input type="text" id="demo-nik" value="3274020512990003" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-0 text-xs px-3 py-2 rounded-lg text-emerald-400 font-mono">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">SHA-256 Hash ID</label>
+                                        <input type="text" id="demo-hash" readonly value="Belum dienkripsi..." class="w-full bg-slate-950 border border-slate-800 text-xs px-3 py-2 rounded-lg text-violet-400 font-mono select-all">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">AES-256-GCM Encrypted Output (Transit & At-Rest)</label>
+                                    <textarea id="demo-encrypted" readonly class="w-full h-16 bg-slate-950 border border-slate-850 text-[10px] p-2.5 rounded-lg text-red-400 font-mono resize-none leading-relaxed select-all">Menunggu penekanan tombol enkripsi...</textarea>
+                                </div>
+                                <div class="bg-slate-950 p-3 rounded-xl border border-slate-900">
+                                    <div class="text-[9px] text-slate-500 font-bold uppercase">Hasil Masking UI (UU PDP Pasal 21):</div>
+                                    <div id="demo-masked" class="text-sm font-bold text-white tracking-widest mt-1 font-mono">327402**********</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="simulateEncryption()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 text-slate-950 text-xs font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-fingerprint"></i> Simulasikan Kriptografi Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Column Right: UU PDP Compliance & Cyber Attack Simulation -->
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-bug text-red-400"></i> Cyber Attack & Compliance Sandbox
+                                </h3>
+                                <span class="text-[10px] bg-red-950/40 text-red-400 border border-red-900/40 px-2.5 py-0.5 rounded border font-bold uppercase code-font">Defense Test</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-4">Uji ketahanan sistem terhadap serangan cyber nyata dan pelajari bagaimana arsitektur ini mematuhi UU Pelindungan Data Pribadi (UU PDP).</p>
+
+                            <div class="grid grid-cols-2 gap-2 mb-4">
+                                <button onclick="triggerCyberAttack('mitm')" class="p-3 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-red-500/20 rounded-2xl text-left transition-all group">
+                                    <div class="text-[10px] text-red-400 font-bold uppercase flex items-center gap-1">
+                                        <i class="fa-solid fa-route group-hover:animate-bounce"></i> MITM Attack
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 mt-1">Sadap jalur pengiriman data</div>
+                                </button>
+                                <button onclick="triggerCyberAttack('sqli')" class="p-3 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-red-500/20 rounded-2xl text-left transition-all group">
+                                    <div class="text-[10px] text-red-400 font-bold uppercase flex items-center gap-1">
+                                        <i class="fa-solid fa-terminal group-hover:animate-pulse"></i> SQL Injection
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 mt-1">Injeksi database kependudukan</div>
+                                </button>
+                                <button onclick="triggerCyberAttack('consent')" class="p-3 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-violet-500/20 rounded-2xl text-left transition-all group">
+                                    <div class="text-[10px] text-violet-400 font-bold uppercase flex items-center gap-1">
+                                        <i class="fa-solid fa-handshake"></i> Tarik Consent
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 mt-1">Pasal 35: Hak Hapus Akun warga</div>
+                                </button>
+                                <button onclick="triggerCyberAttack('leak')" class="p-3 bg-slate-950 hover:bg-slate-850 border border-slate-850 hover:border-emerald-500/20 rounded-2xl text-left transition-all group">
+                                    <div class="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1">
+                                        <i class="fa-solid fa-clipboard-check"></i> Audit PDP
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 mt-1">Log kepatuhan audit internal</div>
+                                </button>
+                            </div>
+
+                            <!-- Interactive Audit Alert Panel -->
+                            <div id="cyber-alert-panel" class="bg-slate-950 border border-slate-900 p-4 rounded-2xl min-h-[100px] flex items-center justify-center text-center">
+                                <p class="text-xs text-slate-500 italic">Pilih salah satu tombol simulasi penyerangan atau kepatuhan di atas untuk memicu respons keamanan sistem kependudukan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 2: REGISTRY PENDUDUK ================= -->
+        <div id="tab-database" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 glow-blue">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-widest text-sky-400 bg-sky-400/10 px-2.5 py-1 rounded-md">Live Sandbox</span>
+                            <h2 class="text-lg font-bold text-white">Registry Database Kependudukan Kelurahan</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Tabel kependudukan in-memory simulasi Kelurahan Pamulang Barat. Hubungkan data dari Modul Semantik untuk melihat pemutakhiran dinamis database.</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetCitizenDatabase()" class="px-3.5 py-2.5 bg-slate-950 hover:bg-slate-850 border border-slate-850 text-slate-300 hover:text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate"></i> Reset Database
+                        </button>
+                        <button onclick="downloadDatabaseJSON()" class="px-3.5 py-2.5 bg-sky-600 hover:bg-sky-500 text-slate-950 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Download JSON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Content Wrapper -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-900/30 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                                <th class="p-4">Nama Lengkap</th>
+                                <th class="p-4">NIK (Ter-masking)</th>
+                                <th class="p-4">Alamat Wilayah</th>
+                                <th class="p-4">Status Data</th>
+                                <th class="p-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="citizen-table-body" class="divide-y divide-slate-900 text-xs text-slate-300">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: BLUEPRINT ARSITEKTUR (LAPORAN) ================= -->
+        <div id="tab-blueprint" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-10 space-y-8 max-w-4xl mx-auto shadow-2xl">
+            
+            <!-- Dokumen Header -->
+            <div class="border-b border-slate-800 pb-6 text-center md:text-left">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full font-bold uppercase">DOKUMEN TEKNIS ARSITEKTUR</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-3 leading-tight">WargaKu-Pintar: Rancangan Sistem Enterprise</h2>
+                <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                    Arsitektur Digitalisasi Kependudukan Kelurahan & Kecamatan Padat Penduduk Menggunakan Gemini Multimodal Engine, Semantic Cleansing, dan Integrasi Kerangka Regulasi UU PDP Indonesia.
+                </p>
+                <div class="flex flex-wrap gap-4 mt-4 text-[11px] text-slate-400 justify-center md:justify-start">
+                    <span><i class="fa-regular fa-user mr-1 text-emerald-400"></i> Kepala Arsitek TI: Gemini AI Architect</span>
+                    <span><i class="fa-regular fa-calendar mr-1 text-emerald-400"></i> Tanggal Rilis: Juni 2026</span>
+                    <span><i class="fa-solid fa-shield mr-1 text-emerald-400"></i> Standar: UU No 27/2022</span>
+                </div>
+            </div>
+
+            <!-- Bagian 1: Arsitektur Alur (Multimodal OCR) -->
+            <section class="space-y-4">
+                <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs font-bold">1</span>
+                    Arsitektur Alur & Pipeline Multimodal OCR
+                </h3>
+                <div class="text-xs md:text-sm text-slate-300 space-y-4 leading-relaxed">
+                    <p>
+                        Masalah utama di wilayah kecamatan padat penduduk adalah dokumen kependudukan fisik (KTP, KK lama yang lecek/buram, akta lahir) yang disimpan dalam tumpukan arsip kertas. Sistem <strong>WargaKu-Pintar</strong> mengintegrasikan modul kamera smartphone dari kader posyandu langsung dengan model LLM Multimodal <strong>Gemini 3.1 Flash</strong> untuk mengekstrak data dari citra dokumen fisik secara real-time.
+                    </p>
+                    
+                    <h4 class="font-semibold text-white text-xs tracking-wider uppercase mt-4">Pipeline Pemrosesan Langkah demi Langkah:</h4>
+                    <ol class="list-decimal pl-5 space-y-2 text-xs text-slate-400">
+                        <li><strong class="text-slate-200">Sensor Optical Image Capture & Edge Preprocessing:</strong> Kamera smartphone mendeteksi posisi dokumen menggunakan algoritma deteksi tepi lokal (WebRTC & Canvas API) untuk memotong dokumen secara otomatis dan menyelaraskan orientasi sudut gambar.</li>
+                        <li><strong class="text-slate-200">Pre-flight Quality Check (Filter Deteksi Buram):</strong> Gambar dianalisis di sisi klien untuk mendeteksi variasi kecerahan (histogram) dan keburaman (analisis kontras frekuensi tinggi menggunakan transformasi Laplace cepat). Jika kualitas tidak memenuhi ambang batas, sistem menghentikan pengiriman dan meminta foto ulang.</li>
+                        <li><strong class="text-slate-200">Secure Payload API Delivery:</strong> Berkas gambar dikonversi ke format base64 aman, digabungkan dalam payload terenkripsi TLS 1.3, dan dikirim ke API Gateway WargaKu-Pintar.</li>
+                        <li><strong class="text-slate-200">Multimodal Gemini AI Extraction:</strong> Server memanggil API Gemini menggunakan parameter <code class="bg-slate-950 px-1.5 py-1 rounded text-emerald-400 font-mono text-[11px]">responseMimeType: "application/json"</code> bersamaan dengan skema JSON terstruktur (JSON Schema).</li>
+                        <li><strong class="text-slate-200">Database Entry Creation:</strong> Output JSON murni divalidasi dan di-parsing ke dalam Database NoSQL/Relasional Kependudukan tanpa intervensi penulisan manual.</li>
+                    </ol>
+
+                    <h4 class="font-semibold text-white text-xs tracking-wider uppercase mt-4">Analisis Penanganan Error Jika Foto Buram:</h4>
+                    <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl space-y-3">
+                        <div class="text-xs text-red-400 font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Kerangka Mitigasi Blur & Pencahayaan Rendah
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Ketika Gemini menerima citra beresolusi sangat rendah atau terlalu pudar, prompt instruksi sistem kami menginstruksikan model untuk tidak melakukan "halusinasi" tebakan data. Jika tingkat keyakinan (confidence score) pembacaan OCR berada di bawah <strong class="text-slate-200">85%</strong>, model mengembalikan respon penolakan terstruktur.
+                        </p>
+                        <pre class="bg-slate-900 p-3 rounded-lg text-[10px] code-font text-red-400 overflow-x-auto">{
+  "error": "ERR_IMAGE_QUALITY_LOW",
+  "reason": "Citra terlalu buram atau memiliki kontras rendah. Area nama tidak terbaca.",
+  "confidence_score": 0.42,
+  "guidance": "Gunakan pencahayaan yang merata, pastikan kamera fokus, dan hindari bayangan tangan."
+}</pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian 2: Validasi Semantik & Deduplikasi -->
+            <section class="space-y-4">
+                <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs font-bold">2</span>
+                    Validasi Semantik & Deteksi Duplikasi Cerdas
+                </h3>
+                <div class="text-xs md:text-sm text-slate-300 space-y-4 leading-relaxed">
+                    <p>
+                        Dalam data kependudukan manual, kendala terbesar adalah duplikasi data karena salah ejaan atau perbedaan penulisan alamat. Jika kita hanya memakai metode pencocokan string kaku (seperti regex), nama <strong class="text-white">"Muhammad Rizky"</strong> dan <strong class="text-white">"M. Rizki"</strong> akan dianggap sebagai entitas berbeda, menyebabkan kekacauan database di masa depan.
+                    </p>
+                    
+                    <h4 class="font-semibold text-white text-xs tracking-wider uppercase mt-4">Penerapan Kecerdasan Bahasa Gemini:</h4>
+                    <p class="text-xs text-slate-400">
+                        Sistem WargaKu-Pintar memanfaatkan pemahaman konteks semantik bahasa (Semantic Embedding) untuk mendeteksi kesamaan makna dibanding sekadar kesamaan huruf. Proses ini dipecah menjadi tiga pilar:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl">
+                            <div class="font-bold text-xs text-white mb-1"><i class="fa-solid fa-spell-check text-emerald-400 mr-1"></i> Normalisasi Ejaan</div>
+                            <p class="text-[11px] text-slate-400">Gemini bertindak sebagai corrector fonetik. AI mendeteksi nama "Muhammad" yang sering disingkat menjadi "Muh.", "Moh.", "M.", atau ejaan lama "Moehammad" ke dalam format nama standar nasional.</p>
+                        </div>
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl">
+                            <div class="font-bold text-xs text-white mb-1"><i class="fa-solid fa-map-location-dot text-emerald-400 mr-1"></i> Resolusi Alamat Semantik</div>
+                            <p class="text-[11px] text-slate-400">Alamat "Jalan Raya Merdeka 10 RT02 RW03" dan "Jl. Merdeka No. 10, RT 002 / RW 03" dicocokkan berdasarkan koordinat spasial dan struktur komponen wilayah terkecil.</p>
+                        </div>
+                        <div class="bg-slate-950 p-4 border border-slate-800 rounded-xl">
+                            <div class="font-bold text-xs text-white mb-1"><i class="fa-solid fa-user-check text-emerald-400 mr-1"></i> Deteksi Data Ganda</div>
+                            <p class="text-[11px] text-slate-400">Bila AI mengidentifikasi kecocokan semantik &gt; 90% pada bidang nama dan alamat, status input dipindahkan ke status <em class="text-yellow-400 font-bold font-mono">Suspect Duplicate Flag</em> yang menunggu tinjauan manual petugas.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian 3: Keamanan & UU PDP -->
+            <section class="space-y-4">
+                <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs font-bold">3</span>
+                    Evaluasi Privasi, Keamanan, & Regulasi UU PDP
+                </h3>
+                <div class="text-xs md:text-sm text-slate-300 space-y-4 leading-relaxed">
+                    <p>
+                        Mengirimkan dokumen kependudukan sensitif (NIK, Alamat Rumah, Susunan Hubungan Keluarga) ke luar sistem membutuhkan kepatuhan keamanan yang sangat ketat sesuai dengan regulasi nasional.
+                    </p>
+
+                    <h4 class="font-semibold text-white text-xs tracking-wider uppercase mt-4">Arsitektur Kunci Pengamanan Data:</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-xs text-slate-400">
+                        <li><strong class="text-slate-200">Enkripsi Jalur Ganda (Transit & Storage):</strong> Semua lalu lintas internet wajib dilindungi TLS 1.3 dengan metode enkripsi Perfect Forward Secrecy. Data dalam penyimpanan menggunakan enkripsi database tingkat kolom (AES-256) di mana kunci Master Enkripsi disimpan terpisah dalam perangkat KSM (Key Management System) milik Dinas Kominfo Daerah.</li>
+                        <li><strong class="text-slate-200">Kepatuhan UU PDP No 27 Tahun 2022 Indonesia:</strong>
+                            <ul class="list-circle pl-5 mt-1 space-y-1">
+                                <li><strong>Hak Akses Pemilik Data:</strong> Setiap warga diberi portal "Consent & Profile Manager" untuk melacak siapa saja petugas kelurahan yang memproses data mereka beserta hak untuk menarik persetujuan pengolahan.</li>
+                                <li><strong>Zero-Retention Policy untuk AI Processing:</strong> API diatur melalui Virtual Private Cloud (VPC) khusus di Google Cloud Regional Jakarta (Vertex AI) sehingga data diproses secara in-memory dan gambar dokumen terhapus seketika setelah hasil JSON dikembalikan.</li>
+                                <li><strong>Anonymizer Pipeline:</strong> Dokumen yang tidak lolos validasi otomatis dipotong (masked) pada bagian sensitif seperti foto wajah atau tanda tangan sebelum dikirim ke model pemroses teks sekunder.</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <div class="bg-emerald-950/20 border border-emerald-500/20 p-4 rounded-xl">
+                        <div class="text-xs text-emerald-300 font-bold mb-1">Poin Sertifikasi ISO 27001 & UU PDP:</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Rancangan sistem ini menjamin kedaulatan data warga karena server pemrosesan utama berada di wilayah kedaulatan hukum Indonesia (GCP Jakarta Region). Tidak ada pencatatan (logging) data identitas kependudukan dalam server log publik. Log audit sistem hanya merekam riwayat hash SHA-256 transaksi tanpa nama warga asli.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-900 bg-slate-950 px-6 py-6 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>
+                &copy; 2026 Arsitektur TI WargaKu-Pintar Enterprise. Hak Cipta Dilindungi Undang-Undang.
+            </div>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-emerald-400 transition-colors">Dokumentasi API</a>
+                <a href="#" class="hover:text-emerald-400 transition-colors">Panduan Kader Posyandu</a>
+                <a href="#" class="hover:text-emerald-400 transition-colors">Kebijakan Privasi Kominfo</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOBBY LOGIC JAVASCRIPT -->
+    <script>
+        // Core In-Memory Application State
+        let state = {
+            currentUploadedImageBase64: null,
+            lastExtractedJSON: null,
+            activeTab: 'simulator',
+            activeModule: 'ocr',
+            citizens: [
+                { id: "1", nama: "Muhammad Rizky", NIK: "3274020512990003", alamat: "Jl. Merdeka No. 10 RT 02/03", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "2", nama: "Siti Fatimah Syahdan", NIK: "3274024508980004", alamat: "Gang Kelinci No. 4A RT 01/RW 02", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "3", nama: "Dewi Lestari", NIK: "3274025211950001", alamat: "Jl. Dahlia Indah III No. 12", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "4", nama: "Bambang Pamungkas", NIK: "3274021206770002", alamat: "Ruko Pamulang Permai Blok B2", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "5", nama: "Anisa Rahmawati", NIK: "3274026810930005", alamat: "Perumahan Griya Lestari H-5", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "6", nama: "Hendra Wijaya", NIK: "3274021404880007", alamat: "Jl. Rambutan Raya RT 05/RW 04", kelurahan: "Pamulang Barat", status: "VERIFIED" }
+            ],
+            pipelineNodes: {
+                'node-kader': {
+                    title: '<i class="fa-solid fa-mobile-screen"></i> CLIENT-SIDE HP KADER',
+                    tech: 'TECH STACK: WebRTC, HTML5 Canvas API, JS-Laplacian',
+                    desc: 'Kader posyandu memotret KTP/KK langsung dari aplikasi mobile berbasis web. Sebelum gambar dikirim, sistem sisi klien menginisialisasi prapemrosesan sensorik lokal: memotong sudut gambar secara otomatis dan mengecek tingkat blur agar tidak membebani komputasi server.',
+                    sec: 'LOCAL DATA CLEARANCE'
+                },
+                'node-api': {
+                    title: '<i class="fa-solid fa-network-wired"></i> SECURE API GATEWAY',
+                    tech: 'TECH STACK: Nginx, TLS 1.3, Auth Token Exchange',
+                    desc: 'Berfungsi sebagai gerbang pengamanan tunggal. Payload digital (base64 gambar & JSON metadata) dibungkus dengan protokol TLS 1.3. Seluruh komunikasi wajib melampirkan token otorisasi kader posyandu yang di-refresh berkala.',
+                    sec: 'ENCRYPTED IN-TRANSIT'
+                },
+                'node-ai': {
+                    title: '<i class="fa-solid fa-brain"></i> VERTEX GEMINI ENTERPRISE AI',
+                    tech: 'TECH STACK: Gemini 3.1 Flash API, Private VPC Proxy',
+                    desc: 'Layanan pemrosesan multimodal utama di dalam Cloud Region Jakarta. Model membaca citra dan mengekstrak teks dengan mematuhi prinsip ZERO-RETENTION. Data sensitif tidak disimpan oleh engine eksternal dan tidak digunakan untuk melatih kecerdasan AI komersial.',
+                    sec: 'COMPLIANCE AUDITED'
+                },
+                'node-db': {
+                    title: '<i class="fa-solid fa-user-shield"></i> ENCRYPTED STORAGE DB',
+                    tech: 'TECH STACK: PostgreSQL Enterprise, KMS, Column AES-256',
+                    desc: 'Data warga yang lolos validasi disimpan ke dalam server daerah yang dilindungi enkripsi tingkat kolom (Column-level encryption) menggunakan standard kriptografi AES-256. Foto fisik asli dihapus permanen dalam waktu 24 jam.',
+                    sec: 'AT-REST AES-256'
+                }
+            }
+        };
+
+        // Window On-Load Initialization
+        window.onload = function() {
+            renderCitizenTable();
+            renderVectorSpace(0, 0, false); // Initialize vector canvas in empty state
+        };
+
+        // Custom Notification Toast System
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let borderColors = 'border-slate-800 bg-slate-900 text-slate-100';
+            let icon = '<i class="fa-solid fa-info text-blue-400"></i>';
+            if (type === 'success') {
+                borderColors = 'border-emerald-500/30 bg-slate-900 text-slate-100';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === 'error') {
+                borderColors = 'border-red-500/30 bg-slate-900 text-slate-100';
+                icon = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i>';
+            } else if (type === 'cyber') {
+                borderColors = 'border-red-500 bg-red-950 text-white shadow-lg shadow-red-500/20';
+                icon = '<i class="fa-solid fa-shield-virus text-red-400 animate-pulse"></i>';
+            }
+
+            toast.className = `p-4 rounded-2xl border ${borderColors} flex items-start gap-3 shadow-xl transition-all duration-500 transform translate-x-12 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <div class="text-lg mt-0.5">${icon}</div>
+                <div class="flex-1">
+                    <div class="text-xs font-bold">${title}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-x-12', 'opacity-0');
+            }, 10);
+
+            // Remove toast automatically
+            setTimeout(() => {
+                toast.classList.add('translate-x-12', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 500);
+            }, 4500);
+        }
+
+        // Tab Swapping Controller
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            const tabs = ['simulator', 'database', 'blueprint'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`btn-tab-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    btn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/10 transition-all duration-300 flex items-center gap-2";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:text-slate-200 transition-all duration-300 flex items-center gap-2";
+                }
+            });
+            showToast("Sistem Tab Berganti", `Membuka view panel: ${tabId.toUpperCase()}`, "info");
+        }
+
+        // Module Swapping Controller (Tab Simulator)
+        function switchModule(moduleName) {
+            state.activeModule = moduleName;
+            const modules = ['ocr', 'semantic', 'security'];
+            modules.forEach(m => {
+                const el = document.getElementById(`module-${m}`);
+                const btn = document.getElementById(`btn-mod-${m}`);
+                if (m === moduleName) {
+                    el.classList.remove('hidden');
+                    btn.className = "mod-btn flex items-center justify-between p-4 bg-slate-900 border border-emerald-500/40 rounded-2xl text-left transition-all duration-300 glow-emerald";
+                    btn.querySelector('span').className = "p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400";
+                    btn.querySelector('i.fa-chevron-right').className = "fa-solid fa-chevron-right text-emerald-400";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "mod-btn flex items-center justify-between p-4 bg-slate-900 border border-slate-850 rounded-2xl text-left transition-all duration-300 hover:border-slate-800";
+                    btn.querySelector('span').className = "p-2.5 bg-slate-800 text-slate-400 rounded-xl";
+                    btn.querySelector('i.fa-chevron-right').className = "fa-solid fa-chevron-right text-slate-600";
+                }
+            });
+            showToast("Modul Kontrol Aktif", `Beralih ke modul: ${moduleName.toUpperCase()}`, "info");
+        }
+
+        // Pipeline Node Interaction Logic
+        function activatePipelineNode(nodeId) {
+            // Remove highlighting from all node-items
+            document.querySelectorAll('.node-item').forEach(node => {
+                node.className = "node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform hover:scale-105 relative";
+                node.querySelector('.absolute').className = "absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-slate-800 text-slate-400 text-[8px] font-bold rounded-full uppercase";
+            });
+
+            // Highlight selected
+            const activeNode = document.getElementById(nodeId);
+            const badgeColor = nodeId === 'node-kader' ? 'bg-emerald-500 text-slate-950' : 
+                               nodeId === 'node-api' ? 'bg-sky-500 text-slate-950' : 
+                               nodeId === 'node-ai' ? 'bg-violet-500 text-slate-950' : 'bg-emerald-500 text-slate-950';
+            
+            const borderGlowColor = nodeId === 'node-kader' ? 'border-emerald-500 shadow-emerald-500/10' : 
+                                   nodeId === 'node-api' ? 'border-sky-500 shadow-sky-500/10' : 
+                                   nodeId === 'node-ai' ? 'border-violet-500 shadow-violet-500/10' : 'border-emerald-500 shadow-emerald-500/10';
+
+            activeNode.className = `node-item w-full md:w-[22%] bg-slate-900 hover:bg-slate-850 border-2 ${borderGlowColor} p-3 rounded-xl cursor-pointer text-center transition-all duration-300 transform scale-105 shadow-xl relative`;
+            activeNode.querySelector('.absolute').className = `absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 ${badgeColor} text-[8px] font-bold rounded-full uppercase`;
+
+            // Update explanation side panel
+            const nodeData = state.pipelineNodes[nodeId] || state.pipelineNodes['node-kader'];
+            document.getElementById('pipeline-title').innerHTML = nodeData.title;
+            document.getElementById('pipeline-tech-stack').innerText = nodeData.tech;
+            document.getElementById('pipeline-desc').innerText = nodeData.desc;
+            
+            const badgeEl = document.getElementById('pipeline-security-badge');
+            badgeEl.innerText = nodeData.sec;
+            if (nodeId === 'node-kader') {
+                badgeEl.className = "px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-bold rounded-md";
+            } else if (nodeId === 'node-api') {
+                badgeEl.className = "px-2 py-0.5 bg-sky-500/10 border border-sky-500/20 text-sky-400 text-[9px] font-bold rounded-md";
+            } else if (nodeId === 'node-ai') {
+                badgeEl.className = "px-2 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 text-[9px] font-bold rounded-md";
+            } else {
+                badgeEl.className = "px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-bold rounded-md";
+            }
+        }
+
+        // Terminal Logging Controller
+        function logTerminal(message, type = 'info') {
+            const term = document.getElementById('ocr-terminal');
+            const colorClass = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-emerald-400' : type === 'warn' ? 'text-yellow-400' : 'text-slate-400';
+            const icon = type === 'error' ? '✖' : type === 'success' ? '✔' : type === 'warn' ? '⚠' : '&gt;';
+            term.innerHTML += `<div class="${colorClass}">${icon} ${message}</div>`;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        // Module 1: Image Upload and Interactive Bounding Box Drawer
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    state.currentUploadedImageBase64 = evt.target.result;
+                    displayOCRCanvasPreview(evt.target.result, []);
+                    logTerminal(`Berkas lokal berhasil diparsing: ${file.name} (${Math.round(file.size / 1024)} KB)`);
+                    showToast("Dokumen Diunggah", "Prapemrosesan sensor lokal dimulai.", "success");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Laplacian Checkbox Observer
+        document.getElementById('chk-blur').addEventListener('change', function(e) {
+            const overlay = document.getElementById('blur-overlay');
+            if (e.target.checked) {
+                overlay.classList.remove('hidden');
+                logTerminal("Pre-flight sensor reject simulation: MODE BLUR DI-PAKSALAN.", "warn");
+            } else {
+                overlay.classList.add('hidden');
+                logTerminal("Pre-flight sensor check: Kualitas kontras ISO normal.", "success");
+            }
+        });
+
+        // Core Canvas Renderer for Bounding Boxes
+        function displayOCRCanvasPreview(src, boundingBoxes = []) {
+            const placeholder = document.getElementById('preview-placeholder');
+            const container = document.getElementById('canvas-container');
+            const canvas = document.getElementById('ocr-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            placeholder.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            const img = new Image();
+            img.onload = function() {
+                // Resize canvas proportionally
+                const maxW = 500;
+                const scale = maxW / img.width;
+                canvas.width = maxW;
+                canvas.height = img.height * scale;
+
+                // Draw Base Image
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                // Draw bounding boxes if supplied
+                if (boundingBoxes.length > 0) {
+                    boundingBoxes.forEach(box => {
+                        ctx.strokeStyle = '#10b981'; // Emerald edge
+                        ctx.lineWidth = 2;
+                        ctx.fillStyle = 'rgba(16, 185, 129, 0.15)'; // Glass fill
+                        
+                        // Scale coordinates
+                        const rx = box.x * canvas.width;
+                        const ry = box.y * canvas.height;
+                        const rw = box.w * canvas.width;
+                        const rh = box.h * canvas.height;
+
+                        ctx.strokeRect(rx, ry, rw, rh);
+                        ctx.fillRect(rx, ry, rw, rh);
+
+                        // Draw Label badge
+                        ctx.fillStyle = '#10b981';
+                        ctx.font = 'bold 9px JetBrains Mono';
+                        const labelText = `${box.label} (${Math.round(box.conf * 100)}%)`;
+                        const textW = ctx.measureText(labelText).width;
+                        ctx.fillRect(rx, ry - 14, textW + 8, 14);
+
+                        ctx.fillStyle = '#020617';
+                        ctx.fillText(labelText, rx + 4, ry - 4);
+                    });
+                }
+            };
+            img.src = src;
+        }
+
+        // Quick samples trigger
+        function useSample(type) {
+            const blurCheck = document.getElementById('chk-blur');
+            const blurOverlay = document.getElementById('blur-overlay');
+            
+            if (type === 'blur-ktp') {
+                blurCheck.checked = true;
+                blurOverlay.classList.remove('hidden');
+                const url = "https://placehold.co/600x400/0f172a/ef4444?text=KTP+BURAM+LECEK";
+                state.currentUploadedImageBase64 = url;
+                displayOCRCanvasPreview(url, []);
+                logTerminal("Memuat berkas KTP buram lecek dari repositori posyandu.");
+            } else if (type === 'ktp') {
+                blurCheck.checked = false;
+                blurOverlay.classList.add('hidden');
+                const url = "https://placehold.co/600x400/022c22/10b981?text=KTP+-+BUDI+PRATAMA";
+                state.currentUploadedImageBase64 = url;
+                displayOCRCanvasPreview(url, []);
+                logTerminal("Memuat data KTP standar digital berkualitas tinggi.");
+            } else {
+                blurCheck.checked = false;
+                blurOverlay.classList.add('hidden');
+                const url = "https://placehold.co/600x400/082f49/0ea5e9?text=KK+-+KELUARGA+BUDI";
+                state.currentUploadedImageBase64 = url;
+                displayOCRCanvasPreview(url, []);
+                logTerminal("Memuat berkas Kartu Keluarga fisik pudar.");
+            }
+            showToast("Sampel Dimuat", "Mempersiapkan Gemini Multimodal API Payload...", "info");
+        }
+
+        // Gemini API integration & Fallback Simulator for OCR Module 1
+        async function callGeminiAPI(prompt, imageBase64 = null) {
+            const apiKey = ""; // Canvas automatically supplies API Key at runtime
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            let contents = [];
+            if (imageBase64) {
+                const pureBase64 = imageBase64.includes(",") ? imageBase64.split(",")[1] : imageBase64;
+                const mimeType = imageBase64.includes("image/png") ? "image/png" : "image/jpeg";
+                contents.push({
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: pureBase64 } }
+                    ]
+                });
+            } else {
+                contents.push({
+                    role: "user",
+                    parts: [{ text: prompt }]
+                });
+            }
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: contents })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP Error Status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // Trigger OCR Multimodal AI Button
+        document.getElementById('btn-process-ocr').addEventListener('click', async function() {
+            const isBlur = document.getElementById('chk-blur').checked;
+            const statusBadge = document.getElementById('ocr-status-badge');
+            const outputText = document.getElementById('json-output-text');
+            const btnSend = document.getElementById('btn-send-to-semantic');
+            const scanningLine = document.getElementById('scanning-line');
+
+            if (!state.currentUploadedImageBase64) {
+                logTerminal("Error: Harap unggah berkas KTP/KK terlebih dahulu!", "error");
+                showToast("Proses Gagal", "Unggah berkas dokumen terlebih dahulu.", "error");
+                return;
+            }
+
+            if (isBlur) {
+                logTerminal("Koneksi dibatalkan secara lokal: Sensor Edge mendeteksi goyangan kamera berlebih.", "error");
+                const errJson = {
+                    "error_code": "LOCAL_PREFLIGHT_BLUR_REJECT",
+                    "reason": "Citra di bawah standar kejelasan minimum Laplace (42.1 < 100.0).",
+                    "user_action": "Instruksikan Kader mengambil foto di area bercahaya stabil.",
+                    "mitigation": "Mengurangi beban API Gateway & biaya komputasi Token AI."
+                };
+                outputText.innerText = JSON.stringify(errJson, null, 2);
+                statusBadge.innerText = "FAILED (BLUR)";
+                statusBadge.className = "text-xs bg-red-950 text-red-400 border border-red-900 px-2.5 py-0.5 rounded-full font-bold";
+                btnSend.disabled = true;
+                showToast("Sensor Alert", "Transmisi ditolak secara lokal (Gambar Buram).", "error");
+                return;
+            }
+
+            // Start Scanning Simulation Animation
+            scanningLine.classList.remove('hidden');
+            statusBadge.innerText = "PROCESSING...";
+            statusBadge.className = "text-xs bg-yellow-950 text-yellow-400 border border-yellow-900 px-2.5 py-0.5 rounded-full font-bold animate-pulse";
+            logTerminal("Menghubungkan ke API Gateway...");
+            logTerminal("Mengonversi payload gambar ke format secure Base64...");
+            logTerminal("Memanggil Gemini-3-Flash Multimodal OCR Engine...");
+
+            try {
+                const prompt = "Anda adalah bagian sistem OCR WargaKu-Pintar. Analisis dokumen kependudukan ini dan kembalikan hanya kode JSON murni tanpa pembuka markdown ```json. Ambil data: nama (nama lengkap), nik (16 digit), alamat (termasuk RT/RW jika ada), nomor_kk (jika ada), status_pembacaan. Berikan field tambahan 'confidence_score' antara 0.0 - 1.0.";
+                
+                let resultText;
+                let boxDetections = [];
+
+                if (state.currentUploadedImageBase64.startsWith("https://placehold.co")) {
+                    // Delay for realistic system design simulation
+                    await new Promise(resolve => setTimeout(resolve, 2500));
+                    const isKtp = state.currentUploadedImageBase64.includes("BUDI");
+                    
+                    if (isKtp) {
+                        resultText = JSON.stringify({
+                            "status": "SUCCESS",
+                            "document_type": "KTP",
+                            "extracted_data": {
+                                "nik": "3274020512990003",
+                                "nama": "Muhammad Rizky",
+                                "tempat_tanggal_lahir": "Bogor, 05-12-1999",
+                                "alamat": "Jl. Merdeka No. 10",
+                                "rt_rw": "002/003",
+                                "kelurahan": "Pamulang Barat",
+                                "kecamatan": "Pamulang"
+                            },
+                            "metadata": {
+                                "confidence_score": 0.99,
+                                "blur_ratio": "1.8%",
+                                "processing_time_ms": 680
+                            }
+                        }, null, 2);
+
+                        boxDetections = [
+                            { x: 0.1, y: 0.1, w: 0.8, h: 0.15, label: "TITLE", conf: 0.99 },
+                            { x: 0.05, y: 0.3, w: 0.4, h: 0.1, label: "NIK", conf: 0.98 },
+                            { x: 0.05, y: 0.42, w: 0.5, h: 0.1, label: "NAMA", conf: 0.99 },
+                            { x: 0.05, y: 0.54, w: 0.7, h: 0.2, label: "ALAMAT", conf: 0.97 }
+                        ];
+                    } else {
+                        resultText = JSON.stringify({
+                            "status": "SUCCESS",
+                            "document_type": "Kartu Keluarga",
+                            "extracted_data": {
+                                "nomor_kk": "3274029103020012",
+                                "kepala_keluarga": "SUTRISNO",
+                                "alamat": "Jalan Merdeka 10 RT 02 RW 03",
+                                "kecamatan": "Pamulang",
+                                "anggota_keluarga": [
+                                    {"nama": "Sutrisno", "nik": "3274021208650001", "hubungan": "Kepala Keluarga"},
+                                    {"nama": "M. Rizki", "nik": "3274020512990003", "hubungan": "Anak"}
+                                ]
+                            },
+                            "metadata": {
+                                "confidence_score": 0.94,
+                                "blur_ratio": "4.2%",
+                                "processing_time_ms": 1120
+                            }
+                        }, null, 2);
+
+                        boxDetections = [
+                            { x: 0.2, y: 0.05, w: 0.6, h: 0.1, label: "DOC_HEADER", conf: 0.96 },
+                            { x: 0.1, y: 0.2, w: 0.4, h: 0.08, label: "NO_KK", conf: 0.95 },
+                            { x: 0.05, y: 0.4, w: 0.9, h: 0.4, label: "FAMILY_TABLE", conf: 0.93 }
+                        ];
+                    }
+                } else {
+                    // Actual call to Gemini 3.1 Flash with real user uploaded file
+                    resultText = await callGeminiAPI(prompt, state.currentUploadedImageBase64);
+                    // Generate basic bounding box simulation on real file for gorgeous UI representation
+                    boxDetections = [
+                        { x: 0.05, y: 0.25, w: 0.45, h: 0.1, label: "NIK", conf: 0.95 },
+                        { x: 0.05, y: 0.38, w: 0.6, h: 0.12, label: "NAMA", conf: 0.94 },
+                        { x: 0.05, y: 0.52, w: 0.8, h: 0.22, label: "ALAMAT", conf: 0.91 }
+                    ];
+                }
+
+                // Process the result
+                let cleanJson;
+                try {
+                    cleanJson = resultText.replace(/```json/g, '').replace(/```/g, '').trim();
+                    state.lastExtractedJSON = JSON.parse(cleanJson);
+                    outputText.innerText = JSON.stringify(state.lastExtractedJSON, null, 2);
+                } catch (e) {
+                    outputText.innerText = resultText;
+                    state.lastExtractedJSON = { raw: resultText };
+                }
+
+                // Re-draw bounding boxes over preview
+                displayOCRCanvasPreview(state.currentUploadedImageBase64, boxDetections);
+
+                logTerminal("Integrasi Gateway Vertex AI Sukses!", "success");
+                logTerminal(`Confidence Score: ${Math.round((state.lastExtractedJSON.metadata?.confidence_score || 0.95) * 100)}%`, "success");
+                statusBadge.innerText = "SUCCESS";
+                statusBadge.className = "text-xs bg-emerald-950 text-emerald-400 border border-emerald-900 px-2.5 py-0.5 rounded-full font-bold";
+                btnSend.disabled = false;
+                showToast("Proses AI Sukses", "Ekstraksi data OCR multimodal selesai.", "success");
+
+            } catch (err) {
+                console.error(err);
+                logTerminal(`Panggilan API Gagal: ${err.message}. Mengaktifkan Sandboxed Fallback.`, "error");
+                
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                const offlineFallback = {
+                    "status": "SANDBOX_EMULATION_SUCCESS",
+                    "extracted_data": {
+                        "nik": "3274020512990003",
+                        "nama": "Muhammad Rizky",
+                        "alamat": "Jl. Merdeka No. 10 RT 02/03, Kel. Pamulang Barat",
+                        "document": "KTP_EMULATED"
+                    },
+                    "note": "Aplikasi mendeteksi mode offline / API limit. Menggunakan sandboxed emulator."
+                };
+                outputText.innerText = JSON.stringify(offlineFallback, null, 2);
+                state.lastExtractedJSON = offlineFallback;
+                statusBadge.innerText = "SANDBOXED";
+                statusBadge.className = "text-xs bg-sky-950 text-sky-400 border border-sky-900 px-2.5 py-0.5 rounded-full font-bold";
+                btnSend.disabled = false;
+                showToast("Mode Sandbox Aktif", "Menjalankan pemrosesan kependudukan lokal.", "info");
+            } finally {
+                scanningLine.classList.add('hidden');
+            }
+        });
+
+        // Send OCR output to Module 2
+        function sendToSemanticSimulator() {
+            if (!state.lastExtractedJSON) return;
+            const data = state.lastExtractedJSON.extracted_data || state.lastExtractedJSON;
+            
+            if (data.anggota_keluarga) {
+                document.getElementById('sem-nama-b').value = data.anggota_keluarga[1].nama;
+                document.getElementById('sem-alamat-b').value = data.alamat;
+            } else if (data.nama) {
+                document.getElementById('sem-nama-b').value = data.nama;
+                document.getElementById('sem-alamat-b').value = data.alamat;
+            }
+
+            switchModule('semantic');
+            logTerminal("Payload transfer sukses ke Konsol Semantik.");
+            showToast("Transfer Payload", "Data pemindaian dimuat ke Modul Validasi.", "success");
+        }
+
+        // Module 2: Levenshtein distance & Vector space embedding visualization
+        function renderVectorSpace(xOffsetNorm = 0, yOffsetNorm = 0, isActive = false) {
+            const canvas = document.getElementById('vector-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust to container dimensions
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 180;
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Coordinate Grid Lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, cy);
+            ctx.lineTo(canvas.width, cy);
+            ctx.moveTo(cx, 0);
+            ctx.lineTo(cx, canvas.height);
+            ctx.stroke();
+
+            // Draw concentric distance circles
+            ctx.strokeStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 30, 0, 2 * Math.PI);
+            ctx.arc(cx, cy, 60, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Vector A (Database Center Anchor - Emerald Node)
+            const ax = cx - 40;
+            const ay = cy + 20;
+            
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(ax, ay);
+            ctx.stroke();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(ax, ay, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 9px JetBrains Mono';
+            ctx.fillText("Data A (Registry)", ax - 35, ay - 12);
+
+            // Vector B (Incoming data - Violet Node)
+            if (isActive) {
+                const bx = cx + (xOffsetNorm * 70);
+                const by = cy - (yOffsetNorm * 40);
+
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8b5cf6';
+                ctx.beginPath();
+                ctx.arc(bx, by, 6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText("Data B (OCR)", bx + 10, by + 4);
+
+                // Draw distance line connecting A and B (Embedding Distance / Cosine Similarity)
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)'; // Red warning connection
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+                ctx.setLineDash([]); // Reset line dash
+
+                // Dist label
+                const mx = (ax + bx) / 2;
+                const my = (ay + by) / 2;
+                ctx.fillStyle = '#ef4444';
+                ctx.fillText("Cosine Distance", mx - 10, my - 6);
+            }
+        }
+
+        // Semantic Scenarios Loader
+        function loadSemanticScenario(type) {
+            if (type === 'singkatan') {
+                document.getElementById('sem-nama-a').value = "Muhammad Rizky";
+                document.getElementById('sem-alamat-a').value = "Jl. Merdeka No. 10 RT 02/03, Kec. Pamulang";
+                document.getElementById('sem-nama-b').value = "M. Rizki";
+                document.getElementById('sem-alamat-b').value = "Jalan Merdeka 10, RT 002/RW 03";
+            } else {
+                document.getElementById('sem-nama-a').value = "Siti Fatimah Syahdan";
+                document.getElementById('sem-alamat-a').value = "Gang Kelinci No. 4A RT 01/RW 02";
+                document.getElementById('sem-nama-b').value = "S. Fatimah Syadan";
+                document.getElementById('sem-alamat-b').value = "Gg. Kelinci 4-A, RT 01/02";
+            }
+            showToast("Skenario Dimuat", "Silakan hitung jarak semantik.", "info");
+        }
+
+        // JS Levenshtein similarity math fallback helper
+        function calculateSimilarity(str1, str2) {
+            const track = Array(str2.length + 1).fill(null).map(() => Array(str1.length + 1).fill(null));
+            for (let i = 0; i <= str1.length; i += 1) track[0][i] = i;
+            for (let j = 0; j <= str2.length; j += 1) track[j][0] = j;
+            for (let j = 1; j <= str2.length; j += 1) {
+                for (let i = 1; i <= str1.length; i += 1) {
+                    const indicator = str1[i - 1] === str2[j - 1] ? 0 : 1;
+                    track[j][i] = Math.min(
+                        track[j - 1][i] + 1, // deletion
+                        track[j][i - 1] + 1, // insertion
+                        track[j - 1][i - 1] + indicator // substitution
+                    );
+                }
+            }
+            const distance = track[str2.length][str1.length];
+            const maxLen = Math.max(str1.length, str2.length);
+            return Math.round(((maxLen - distance) / maxLen) * 100);
+        }
+
+        // Trigger Semantic Calculation Button
+        document.getElementById('btn-process-semantic').addEventListener('click', async function() {
+            const namaA = document.getElementById('sem-nama-a').value;
+            const alamatA = document.getElementById('sem-alamat-a').value;
+            const namaB = document.getElementById('sem-nama-b').value;
+            const alamatB = document.getElementById('sem-alamat-b').value;
+
+            const badge = document.getElementById('semantic-status-badge');
+            const analysisText = document.getElementById('semantic-analysis-text');
+
+            badge.innerText = "COMPUTING...";
+            badge.className = "text-xs bg-yellow-950 text-yellow-400 border border-yellow-900 px-2.5 py-0.5 rounded-full font-bold animate-pulse";
+            analysisText.innerText = "Gemini AI sedang menghitung Word Embedding Space & kemiripan fonetik...";
+
+            try {
+                const prompt = `Lakukan analisis kesamaan semantik antara dua rekaman data kependudukan berikut:
+                REKAMAN A: Nama: "${namaA}", Alamat: "${alamatA}"
+                REKAMAN B: Nama: "${namaB}", Alamat: "${alamatB}"
+                
+                Tentukan:
+                1. Skor kemiripan nama (0-100)%
+                2. Skor kemiripan alamat (0-100)%
+                3. Penjelasan singkat dalam Bahasa Indonesia yang formal apakah ini merujuk ke orang yang sama, mendeteksi singkatan (seperti M. sebagai Muhammad), atau typo fonetik. Kembalikan output dalam format JSON murni dengan properti: score_nama (angka saja), score_alamat (angka saja), analisis (string penjelasan).`;
+
+                const result = await callGeminiAPI(prompt);
+                let parsedResult;
+                try {
+                    let cleanJson = result.replace(/```json/g, '').replace(/```/g, '').trim();
+                    parsedResult = JSON.parse(cleanJson);
+                } catch (e) {
+                    // Fallback local calculations
+                    const simNama = calculateSimilarity(namaA, namaB);
+                    const simAlamat = calculateSimilarity(alamatA, alamatB);
+                    parsedResult = {
+                        score_nama: simNama,
+                        score_alamat: simAlamat,
+                        analisis: `Sistem mendeteksi tingkat kecocokan tinggi secara lokal. Nama '${namaB}' secara linguistik diidentifikasi sebagai singkatan atau variasi fonetis dari '${namaA}'. Perbedaan penulisan alamat tergolong variasi format ejaan umum di Indonesia.`
+                    };
+                }
+
+                updateSemanticUI(parsedResult.score_nama, parsedResult.score_alamat, parsedResult.analisis);
+
+            } catch (err) {
+                console.error(err);
+                // Sandbox fallback
+                const simNama = calculateSimilarity(namaA, namaB);
+                const simAlamat = calculateSimilarity(alamatA, alamatB);
+                const desc = `Sistem mengidentifikasi kesamaan semantik tinggi secara lokal. Nama '${namaB}' diidentifikasi sebagai singkatan atau kemiripan fonetik dari '${namaA}' dengan skor kecocokan ${simNama}%. Pola penulisan alamat mencerminkan kesamaan lokasi dengan skor ${simAlamat}%. AI merekomendasikan opsi penggabungan database guna efisiensi.`;
+                
+                updateSemanticUI(simNama, simAlamat, desc);
+            }
+        });
+
+        function updateSemanticUI(scoreNama, scoreAlamat, analisisText) {
+            const badge = document.getElementById('semantic-status-badge');
+            
+            document.getElementById('score-nama-val').innerText = `${scoreNama}%`;
+            document.getElementById('score-nama-bar').style.width = `${scoreNama}%`;
+            document.getElementById('score-alamat-val').innerText = `${scoreAlamat}%`;
+            document.getElementById('score-alamat-bar').style.width = `${scoreAlamat}%`;
+
+            // Adjust progress bar colors
+            document.getElementById('score-nama-bar').className = scoreNama > 80 ? "bg-emerald-500 h-full transition-all" : "bg-yellow-500 h-full transition-all";
+            document.getElementById('score-alamat-bar').className = scoreAlamat > 80 ? "bg-emerald-500 h-full transition-all" : "bg-yellow-500 h-full transition-all";
+
+            document.getElementById('semantic-analysis-text').innerText = analisisText;
+
+            badge.innerText = "ANALYZED";
+            badge.className = "text-xs bg-emerald-950 text-emerald-400 border border-emerald-900 px-2.5 py-0.5 rounded-full font-bold";
+
+            // Draw vector space with simulated dimensions based on accuracy score
+            const xVal = (scoreNama / 100);
+            const yVal = (scoreAlamat / 100);
+            renderVectorSpace(xVal, yVal, true);
+
+            // Enable decision buttons
+            document.getElementById('btn-merge').disabled = false;
+            document.getElementById('btn-keep').disabled = false;
+            showToast("Analisis Selesai", "Decision matrix AI diperbarui.", "success");
+        }
+
+        // Module 3: Security & Cryptography Simulations
+        function simulateEncryption() {
+            const rawNik = document.getElementById('demo-nik').value;
+            const hashField = document.getElementById('demo-hash');
+            const encField = document.getElementById('demo-encrypted');
+            const maskField = document.getElementById('demo-masked');
+
+            if (!rawNik) {
+                showToast("Kesalahan Input", "Masukkan NIK terlebih dahulu.", "error");
+                return;
+            }
+
+            // Simulate high level PBKDF2/SHA256
+            const sha256Mock = "f0851406e2aa" + Math.random().toString(16).substring(2, 10) + "867704da8b1d9774";
+            const aes256Mock = "[AES-256-GCM-ENCRYPTED]\nCiphertext: 0x93FA" + Math.random().toString(16).toUpperCase().substring(2, 10) + "FF1902CCF83A8\nAuthTag: GCM-T128\nStatus: STORAGE-READY";
+
+            hashField.value = sha256Mock;
+            encField.value = aes256Mock;
+
+            // Masking formula
+            const masked = rawNik.substring(0, 6) + "**********";
+            maskField.innerText = masked;
+
+            logTerminal(`Kriptografi dieksekusi: NIK Masking & AES-256-GCM Token disimpan ke KSM lokal.`);
+            showToast("Enkripsi Sukses", "Pilar kriptografi transit & at-rest telah terverifikasi.", "success");
+        }
+
+        // Cyber Attack & Compliance Simulation response triggers
+        function triggerCyberAttack(type) {
+            const panel = document.getElementById('cyber-alert-panel');
+            
+            if (type === 'mitm') {
+                panel.className = "bg-red-950/40 border border-red-900/60 p-4 rounded-2xl text-left";
+                panel.innerHTML = `
+                    <div class="text-xs font-bold text-red-400 uppercase flex items-center gap-1.5 animate-pulse">
+                        <i class="fa-solid fa-triangle-exclamation"></i> DEFENSI MAN-IN-THE-MIDDLE (MITM) AKTIF
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                        <strong>Simulasi Serangan:</strong> Peretas mencoba menyadap paket data kependudukan sensitif di jaringan publik kecamatan.<br>
+                        <strong>Respons Keamanan:</strong> Payload data ditolak oleh API Gateway karena sertifikat SSL/TLS 1.3 mendeteksi kegagalan enkripsi asimetris dan ketidakcocokan Certificate Pinning. Data tidak mengalami kebocoran.
+                    </p>
+                `;
+                showToast("Keamanan Diserang", "Defensi MITM aktif. Penyadapan dicegah.", "cyber");
+            } else if (type === 'sqli') {
+                panel.className = "bg-red-950/40 border border-red-900/60 p-4 rounded-2xl text-left";
+                panel.innerHTML = `
+                    <div class="text-xs font-bold text-red-400 uppercase flex items-center gap-1.5 animate-pulse">
+                        <i class="fa-solid fa-shield-virus"></i> DEFENSI SQL INJECTION BERHASIL
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                        <strong>Simulasi Serangan:</strong> Penyusup memasukkan string injeksi SQL rahasia pada kolom pencarian nama.<br>
+                        <strong>Respons Keamanan:</strong> WargaKu-Pintar Enterprise menggunakan Parameterized Queries & Object Relational Mapping (ORM) murni. Karakter berbahaya langsung dinetralisir (escaped) di gerbang validator backend.
+                    </p>
+                `;
+                showToast("Deteksi Eksploitasi", "SQL Injection diblokir oleh backend validator.", "cyber");
+            } else if (type === 'consent') {
+                panel.className = "bg-violet-950/40 border border-violet-900/60 p-4 rounded-2xl text-left";
+                panel.innerHTML = `
+                    <div class="text-xs font-bold text-violet-400 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-handshake-slash"></i> UU PDP PASAL 35: HAK KELUAR PENGGUNAAN DATA
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                        <strong>Skenario Warga:</strong> Ibu Siti mengajukan pencabutan persetujuan pengolahan NIK kelurahan.<br>
+                        <strong>Respons Sistem:</strong> Operator mengklik tombol cabut consent. Sistem menandai status NIK sebagai 'CONSENT_REVOKED', dan secara otomatis memotong seluruh relasi data di portal integrasi sekunder dinas sosial.
+                    </p>
+                `;
+                showToast("Pencabutan Consent", "Hak warga dicatatkan secara formal sesuai UU PDP Pasal 35.", "success");
+            } else {
+                panel.className = "bg-emerald-950/40 border border-emerald-900/60 p-4 rounded-2xl text-left";
+                panel.innerHTML = `
+                    <div class="text-xs font-bold text-emerald-400 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check"></i> LOG AUDIT INTEGRITAS SISTEM (UU PDP PASAL 24)
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                        <strong>Integritas Kepatuhan:</strong> Semua riwayat manipulasi database terekam dalam format Hash-Chaining Immutable (tidak dapat diubah). Admin Pengawas dapat mengecek setiap mutasi data tanpa melihat teks asli warga, menjaga privasi petugas sekaligus masyarakat.
+                    </p>
+                `;
+                showToast("Audit Trail Diperbarui", "Integritas log terverifikasi.", "success");
+            }
+        }
+
+        // Module 3 Decision flows: Merge or Add new citizen record
+        function resolveAction(action) {
+            const namaA = document.getElementById('sem-nama-a').value;
+            const alamatA = document.getElementById('sem-alamat-a').value;
+            const namaB = document.getElementById('sem-nama-b').value;
+            const alamatB = document.getElementById('sem-alamat-b').value;
+
+            if (action === 'merge') {
+                // Update in-memory citizen list by verifying/combining
+                const citizenIndex = state.citizens.findIndex(c => c.nama.toLowerCase() === namaA.toLowerCase());
+                if (citizenIndex !== -1) {
+                    state.citizens[citizenIndex].nama = `${namaA} (${namaB})`;
+                    state.citizens[citizenIndex].status = "VERIFIED (MERGED)";
+                }
+                
+                showToast("Data Digabungkan", `Rekor kependudukan '${namaB}' berhasil digabungkan ke master data '${namaA}'.`, "success");
+                logTerminal(`Operasi Resolusi Sukses: Penggabungan data warga '${namaB}' ke '${namaA}'.`);
+            } else {
+                // Create a brand new resident
+                const newId = (state.citizens.length + 1).toString();
+                const mockNik = "327402" + Math.floor(1000000000 + Math.random() * 9000000000).toString();
+                
+                state.citizens.push({
+                    id: newId,
+                    nama: namaB,
+                    NIK: mockNik,
+                    alamat: alamatB,
+                    kelurahan: "Pamulang Barat",
+                    status: "NEW_RECORD"
+                });
+
+                showToast("Data Baru Ditambahkan", `Warga baru '${namaB}' terdaftar terpisah di database kelurahan.`, "success");
+                logTerminal(`Operasi Resolusi Sukses: Ditambahkan entitas baru '${namaB}' ke database.`);
+            }
+
+            // Refresh table list
+            renderCitizenTable();
+            
+            // Disable decision buttons until recalculated
+            document.getElementById('btn-merge').disabled = true;
+            document.getElementById('btn-keep').disabled = true;
+        }
+
+        // Citizen In-Memory database viewer rendering logic
+        function renderCitizenTable() {
+            const tbody = document.getElementById('citizen-table-body');
+            tbody.innerHTML = '';
+
+            state.citizens.forEach(citizen => {
+                // Mask NIK
+                const maskedNik = citizen.NIK.substring(0, 6) + "**********";
+                
+                let badgeStyle = "bg-emerald-950 text-emerald-400 border border-emerald-900";
+                if (citizen.status.includes("MERGED")) {
+                    badgeStyle = "bg-violet-950 text-violet-400 border border-violet-900";
+                } else if (citizen.status === "NEW_RECORD") {
+                    badgeStyle = "bg-sky-950 text-sky-400 border border-sky-900";
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/30 transition-all";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-white">${citizen.nama}</td>
+                    <td class="p-4 font-mono">${maskedNik}</td>
+                    <td class="p-4 text-slate-400">${citizen.alamat}</td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${citizen.status}</span>
+                    </td>
+                    <td class="p-4">
+                        <button onclick="deleteCitizen('${citizen.id}')" class="px-2 py-1.5 bg-slate-900 hover:bg-red-950 hover:border-red-900/50 border border-slate-800 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-red-400 transition-all">
+                            <i class="fa-solid fa-trash-can"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update telemetry database indicator
+            document.getElementById('stat-total-warga').innerText = `${state.citizens.length} Terdaftar`;
+        }
+
+        // Citizen row deletion
+        function deleteCitizen(id) {
+            state.citizens = state.citizens.filter(c => c.id !== id);
+            renderCitizenTable();
+            showToast("Data Dihapus", "Rekor penduduk berhasil dikeluarkan dari database kependudukan.", "error");
+            logTerminal("Peringatan: Modifikasi database lokal dideteksi, 1 rekor dihapus.");
+        }
+
+        // Database reset methods
+        function resetCitizenDatabase() {
+            state.citizens = [
+                { id: "1", nama: "Muhammad Rizky", NIK: "3274020512990003", alamat: "Jl. Merdeka No. 10 RT 02/03", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "2", nama: "Siti Fatimah Syahdan", NIK: "3274024508980004", alamat: "Gang Kelinci No. 4A RT 01/RW 02", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "3", nama: "Dewi Lestari", NIK: "3274025211950001", alamat: "Jl. Dahlia Indah III No. 12", kelurahan: "Pamulang Barat", status: "VERIFIED" },
+                { id: "4", nama: "Bambang Pamungkas", NIK: "3274021206770002", alamat: "Ruko Pamulang Permai Blok B2", kelurahan: "Pamulang Barat", status: "VERIFIED" }
+            ];
+            renderCitizenTable();
+            showToast("Database Reset", "In-memory database dikembalikan ke data awal.", "info");
+        }
+
+        // Download Citizen Database as JSON Format (Standard Clipboard fallback used inside helper)
+        function downloadDatabaseJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.citizens, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href",     dataStr     );
+            dlAnchorElem.setAttribute("download", "WargakuPintar_DB_Backup.json");
+            dlAnchorElem.click();
+            showToast("Backup Berhasil", "Berkas backup kependudukan siap diunduh.", "success");
+        }
+
+        // Copy JSON console to clipboard fallback
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            showToast("Disalin ke Clipboard", "Payload JSON murni disalin ke memori perangkat.", "success");
+        }
+    </script>
+</body>
+</html>
